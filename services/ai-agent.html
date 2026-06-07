@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Agent — dbt software</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--blue:#1a6fff;--blue-dk:#0a3fa8;--gray:#8a9ab5;--gray-lt:#c5cedd;--bg:#060b14;--bg2:#0c1524;--bg3:#111d30;--white:#f0f4ff;--border:rgba(26,111,255,.15)}
+    html{scroll-behavior:smooth}
+    body{font-family:'Inter',system-ui,sans-serif;font-weight:300;background:var(--bg);color:var(--white);overflow-x:hidden}
+    canvas#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+    section,nav,footer{position:relative;z-index:1}
+    .container{max-width:1100px;margin:0 auto;padding:0 6vw}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1rem 6vw;background:rgba(6,11,20,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+    .nav-logo{display:flex;align-items:center;gap:.6rem;text-decoration:none}
+    .nav-logo svg{width:32px;height:32px}
+    .nav-logo span{font-size:.95rem;font-weight:600;color:var(--white);letter-spacing:.06em}
+    .nav-logo span em{font-style:normal;color:var(--blue)}
+    .nav-back{display:flex;align-items:center;gap:.5rem;color:var(--gray);text-decoration:none;font-size:.8rem;font-weight:300;letter-spacing:.06em;text-transform:uppercase;transition:color .2s}
+    .nav-back:hover{color:var(--white)}
+    .nav-back svg{transition:transform .2s}
+    .nav-back:hover svg{transform:translateX(-3px)}
+
+    /* HERO */
+    .svc-hero{min-height:62vh;display:flex;align-items:center;padding:120px 6vw 80px;border-bottom:1px solid var(--border)}
+    .svc-hero-inner{max-width:760px}
+    .svc-label{display:inline-flex;align-items:center;gap:.5rem;font-size:.68rem;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);margin-bottom:1.4rem}
+    .svc-label::before{content:'';width:18px;height:1px;background:var(--blue)}
+    .svc-hero h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:200;line-height:1.1;letter-spacing:-.03em;margin-bottom:1.4rem}
+    .svc-hero h1 strong{font-weight:700}
+    .svc-hero h1 .accent{background:linear-gradient(135deg,#60a5fa,#1a6fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .svc-hero p{color:var(--gray);font-size:1.05rem;font-weight:300;line-height:1.9;max-width:600px;margin-bottom:2.4rem}
+    .hero-actions{display:flex;gap:1rem;flex-wrap:wrap}
+    .btn-p{background:var(--blue);color:#fff;padding:.7rem 1.8rem;border-radius:4px;font-size:.82rem;font-weight:400;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;transition:background .2s,transform .2s;box-shadow:0 0 24px rgba(26,111,255,.25)}
+    .btn-p:hover{background:var(--blue-dk);transform:translateY(-2px)}
+    .btn-o{color:var(--gray-lt);padding:.7rem 1.8rem;border-radius:4px;font-size:.82rem;font-weight:300;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border:1px solid rgba(255,255,255,.1);transition:border-color .2s,color .2s,transform .2s}
+    .btn-o:hover{border-color:rgba(26,111,255,.5);color:var(--white);transform:translateY(-2px)}
+
+    /* OVERVIEW STATS */
+    .svc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--border);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    .sstat{background:var(--bg2);padding:2rem 1.5rem;text-align:center}
+    .sstat-num{font-size:2rem;font-weight:200;background:linear-gradient(135deg,#60a5fa,#1a6fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.03em;margin-bottom:.3rem}
+    .sstat-label{color:var(--gray);font-size:.72rem;font-weight:300;letter-spacing:.1em;text-transform:uppercase}
+
+    /* FEATURES GRID */
+    .svc-section{padding:90px 0}
+    .svc-section.dark{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    .section-header{margin-bottom:3.5rem}
+    .slabel{font-size:.68rem;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);display:block;margin-bottom:.8rem}
+    .slabel::before{content:'— '}
+    .section-header h2{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:200;line-height:1.2;margin-bottom:.7rem}
+    .section-header h2 strong{font-weight:700}
+    .section-header p{color:var(--gray);font-size:.92rem;font-weight:300;line-height:1.8;max-width:520px}
+    .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+    .feat-card{background:var(--bg2);padding:2rem 1.8rem;transition:background .3s}
+    .feat-card:hover{background:var(--bg3)}
+    .feat-icon{width:40px;height:40px;color:var(--blue);margin-bottom:1.2rem}
+    .feat-card h3{font-size:.95rem;font-weight:500;color:var(--white);margin-bottom:.5rem}
+    .feat-card p{color:var(--gray);font-size:.83rem;font-weight:300;line-height:1.7}
+
+    /* HOW IT WORKS */
+    .steps-list{display:flex;flex-direction:column;gap:0}
+    .step-row{display:grid;grid-template-columns:60px 1fr;gap:2rem;padding:2rem 0;border-bottom:1px solid var(--border);align-items:start}
+    .step-row:last-child{border-bottom:none}
+    .step-n{font-size:.65rem;font-weight:400;color:var(--blue);letter-spacing:.15em;text-transform:uppercase;padding-top:.1rem}
+    .step-content h3{font-size:1rem;font-weight:500;color:var(--white);margin-bottom:.5rem}
+    .step-content p{color:var(--gray);font-size:.85rem;font-weight:300;line-height:1.7}
+
+    /* USE CASES */
+    .cases-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem}
+    .case-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1.8rem;transition:border-color .3s,transform .3s}
+    .case-card:hover{border-color:rgba(26,111,255,.35);transform:translateY(-4px)}
+    .case-industry{font-size:.65rem;font-weight:400;color:var(--blue);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.8rem}
+    .case-card h3{font-size:.95rem;font-weight:500;color:var(--white);margin-bottom:.5rem}
+    .case-card p{color:var(--gray);font-size:.82rem;font-weight:300;line-height:1.6}
+    .case-result{display:inline-block;margin-top:1rem;font-size:.72rem;font-weight:400;color:#4ade80;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);padding:.25rem .7rem;border-radius:3px;letter-spacing:.04em}
+
+    /* TECH STACK */
+    .tech-grid{display:flex;flex-wrap:wrap;gap:.8rem}
+    .tech-badge{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:.6rem 1.1rem;display:flex;align-items:center;gap:.6rem;font-size:.8rem;font-weight:300;color:var(--gray-lt);transition:border-color .2s,color .2s}
+    .tech-badge:hover{border-color:rgba(26,111,255,.4);color:var(--white)}
+    .tech-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0}
+
+    /* CTA */
+    .svc-cta{padding:90px 0;text-align:center;background:var(--bg2);border-top:1px solid var(--border)}
+    .svc-cta h2{font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:200;margin-bottom:1rem}
+    .svc-cta h2 strong{font-weight:700}
+    .svc-cta p{color:var(--gray);font-size:.95rem;font-weight:300;max-width:480px;margin:0 auto 2.4rem;line-height:1.8}
+
+    /* FOOTER */
+    footer{padding:1.8rem 6vw;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+    .f-logo{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:var(--white);font-weight:500;font-size:.88rem}
+    .f-logo svg{width:24px;height:24px}
+    .f-copy{color:var(--gray);font-size:.75rem;font-weight:300}
+
+    /* REVEAL */
+    .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease}
+    .reveal.visible{opacity:1;transform:none}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    .svc-hero-inner>*{animation:fadeUp .7s ease both}
+    .svc-hero-inner>*:nth-child(2){animation-delay:.1s}
+    .svc-hero-inner>*:nth-child(3){animation-delay:.2s}
+    .svc-hero-inner>*:nth-child(4){animation-delay:.3s}
+
+    @media(max-width:768px){.step-row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<nav>
+  <a class="nav-logo" href="../index.html">
+    <svg viewBox="0 0 100 100" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1a3fa8"/></linearGradient></defs><rect x="8" y="8" width="52" height="52" rx="11" fill="url(#lg)"/><rect x="40" y="40" width="52" height="52" rx="11" fill="url(#lg)" opacity=".8"/><rect x="17" y="17" width="34" height="34" rx="7" fill="#060b14"/><rect x="49" y="49" width="34" height="34" rx="7" fill="#060b14"/></svg>
+    <span>dbt <em>software</em></span>
+  </a>
+  <a class="nav-back" href="../index.html#services">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    All Services
+  </a>
+</nav>
+
+<!-- HERO -->
+<section class="svc-hero">
+  <div class="svc-hero-inner">
+    <div class="svc-label">AI Agent Platform</div>
+    <h1>Autonomous agents<br/>that <span class="accent"><strong>think & act</strong></span><br/>for your business</h1>
+    <p>Deploy intelligent AI agents that work 24/7 — handling complex tasks, making decisions, and integrating seamlessly into your existing workflows without human intervention.</p>
+    <div class="hero-actions">
+      <a href="../index.html#contact" class="btn-p">Get a Demo</a>
+      <a href="#how-it-works" class="btn-o">How it works</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="svc-stats">
+  <div class="sstat"><div class="sstat-num">10×</div><div class="sstat-label">Faster Task Execution</div></div>
+  <div class="sstat"><div class="sstat-num">24/7</div><div class="sstat-label">Continuous Operation</div></div>
+  <div class="sstat"><div class="sstat-num">80%</div><div class="sstat-label">Cost Reduction</div></div>
+  <div class="sstat"><div class="sstat-num">&lt;48h</div><div class="sstat-label">Time to Deploy</div></div>
+</div>
+
+<!-- FEATURES -->
+<section class="svc-section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="slabel">Capabilities</span>
+      <h2>What our AI Agents<br/><strong>can do for you</strong></h2>
+      <p>Each agent is purpose-built for your domain, powered by the latest LLMs and integrated with your data sources.</p>
+    </div>
+    <div class="features-grid reveal">
+      <div class="feat-card">
+        <svg class="feat-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+          <circle cx="20" cy="20" r="12"/><path d="M20 14v6l4 2"/><path d="M8 20H4M36 20h-4M20 8V4M20 36v-4"/>
+        </svg>
+        <h3>Autonomous Task Execution</h3>
+        <p>Agents independently plan, break down, and execute multi-step tasks without needing constant human prompting or oversight.</p>
+      </div>
+      <div class="feat-card">
+        <svg class="feat-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+          <rect x="6" y="10" width="12" height="12" rx="3"/><rect x="22" y="18" width="12" height="12" rx="3"/><path d="M18 16h4v6h-4z" opacity=".4"/><path d="M12 22v4M28 10v8"/>
+        </svg>
+        <h3>Multi-Agent Orchestration</h3>
+        <p>Coordinate teams of specialized agents that collaborate, delegate sub-tasks, and synthesize results for complex workflows.</p>
+      </div>
+      <div class="feat-card">
+        <svg class="feat-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+          <ellipse cx="20" cy="14" rx="12" ry="5"/><path d="M8 14v6c0 2.76 5.37 5 12 5s12-2.24 12-5v-6"/><path d="M8 20v6c0 2.76 5.37 5 12 5s12-2.24 12-5v-6"/>
+        </svg>
+        <h3>Long-Term Memory & RAG</h3>
+        <p>Agents retain context across sessions and query your private knowledge base using Retrieval-Augmented Generation for accurate, grounded responses.</p>
+      </div>
+      <div class="feat-card">
+        <svg class="feat-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+          <path d="M10 20h4l4-8 4 16 4-8h4"/>
+        </svg>
+        <h3>Real-Time Monitoring</h3>
+        <p>Full observability dashboard — track every agent action, decision log, token usage, cost metrics, and performance KPIs in real time.</p>
+      </div>
+      <div class="feat-card">
+        <svg class="feat-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+          <rect x="8" y="8" width="10" height="10" rx="2"/><rect x="22" y="8" width="10" height="10" rx="2"/><rect x="8" y="22" width="10" height="10" rx="2"/><rect x="22" y="22" width="10" height="10" rx="2"/><path d="M18 13h4M13 18v4M27 18v4M18 27h4"/>
+        </svg>
+        <h3>Tool & API Integration</h3>
+        <p>Connect agents to any external tool — CRMs, databases, Slack, email, spreadsheets, or custom REST/GraphQL APIs out of the box.</p>
+      </div>
+      <div class="feat-card">
+        <svg class="feat-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+          <path d="M20 6l12 5v9c0 7-5 13-12 14C8 33 8 27 8 20v-9z"/><path d="M14 20l4 4 8-8"/>
+        </svg>
+        <h3>Enterprise-Grade Security</h3>
+        <p>Role-based access control, encrypted data transit, audit logs, and on-premise deployment options for maximum data sovereignty.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="svc-section dark" id="how-it-works">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="slabel">How it works</span>
+      <h2>From setup to<br/><strong>autonomous operation</strong></h2>
+    </div>
+    <div class="steps-list reveal">
+      <div class="step-row">
+        <div class="step-n">01</div>
+        <div class="step-content">
+          <h3>Define Goals & Tools</h3>
+          <p>We work with your team to define the agent's objectives, available tools, data sources, and decision boundaries — translated into a structured agent specification.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">02</div>
+        <div class="step-content">
+          <h3>Knowledge Ingestion</h3>
+          <p>Your documents, databases, and APIs are indexed into a vector knowledge base, giving the agent access to accurate, up-to-date company knowledge for RAG queries.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">03</div>
+        <div class="step-content">
+          <h3>Agent Training & Evaluation</h3>
+          <p>We run the agent through simulated task scenarios, evaluate output quality, refine prompts and tool calls, and establish guardrails to ensure safe, reliable behavior.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">04</div>
+        <div class="step-content">
+          <h3>Deploy & Integrate</h3>
+          <p>The agent is deployed to your environment — cloud or on-premise — and connected to your existing systems via webhooks, API hooks, or direct integrations.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">05</div>
+        <div class="step-content">
+          <h3>Monitor & Improve</h3>
+          <p>Ongoing monitoring via our dashboard, automatic drift detection, and continuous improvement cycles keep the agent sharp and aligned with evolving business needs.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="svc-section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="slabel">Use Cases</span>
+      <h2>Real-world<br/><strong>applications</strong></h2>
+    </div>
+    <div class="cases-grid reveal">
+      <div class="case-card">
+        <div class="case-industry">Finance</div>
+        <h3>Automated Financial Reporting</h3>
+        <p>Agent pulls data from ERP, runs analysis, generates PDF reports and sends to stakeholders — fully automated on schedule.</p>
+        <span class="case-result">↓ 90% manual effort</span>
+      </div>
+      <div class="case-card">
+        <div class="case-industry">E-Commerce</div>
+        <h3>Customer Support Agent</h3>
+        <p>Handles tier-1 support tickets, queries order status, processes refunds and escalates edge cases — 24/7 with no agent fatigue.</p>
+        <span class="case-result">↑ 3× faster resolution</span>
+      </div>
+      <div class="case-card">
+        <div class="case-industry">Marketing</div>
+        <h3>Content Pipeline Automation</h3>
+        <p>Researches trends, drafts social posts, schedules publishing and reports performance metrics — end-to-end without human input.</p>
+        <span class="case-result">↑ 5× content output</span>
+      </div>
+      <div class="case-card">
+        <div class="case-industry">Operations</div>
+        <h3>Procurement Intelligence</h3>
+        <p>Monitors inventory levels, compares supplier quotes, raises POs and flags anomalies — closing the loop on supply chain ops.</p>
+        <span class="case-result">↓ 40% procurement cost</span>
+      </div>
+      <div class="case-card">
+        <div class="case-industry">HR</div>
+        <h3>Recruitment Screening Agent</h3>
+        <p>Screens CVs, ranks candidates against job criteria, schedules interviews and sends personalised communications automatically.</p>
+        <span class="case-result">↓ 70% screening time</span>
+      </div>
+      <div class="case-card">
+        <div class="case-industry">Data</div>
+        <h3>Anomaly Detection & Alerting</h3>
+        <p>Continuously monitors data pipelines, detects outliers, investigates root cause and notifies the right team member with a summary.</p>
+        <span class="case-result">↑ Real-time detection</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section class="svc-section dark">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="slabel">Technology</span>
+      <h2>Powered by<br/><strong>best-in-class models</strong></h2>
+      <p>We select and combine the right LLMs, vector stores, and orchestration frameworks for your specific use case and budget.</p>
+    </div>
+    <div class="tech-grid reveal">
+      <div class="tech-badge"><div class="tech-dot"></div>GPT-4o / GPT-4 Turbo</div>
+      <div class="tech-badge"><div class="tech-dot"></div>Claude 3.5 Sonnet</div>
+      <div class="tech-badge"><div class="tech-dot"></div>Gemini 1.5 Pro</div>
+      <div class="tech-badge"><div class="tech-dot"></div>LLaMA 3 (on-prem)</div>
+      <div class="tech-badge"><div class="tech-dot"></div>LangChain / LangGraph</div>
+      <div class="tech-badge"><div class="tech-dot"></div>AutoGen</div>
+      <div class="tech-badge"><div class="tech-dot"></div>CrewAI</div>
+      <div class="tech-badge"><div class="tech-dot"></div>Pinecone / Weaviate</div>
+      <div class="tech-badge"><div class="tech-dot"></div>ChromaDB</div>
+      <div class="tech-badge"><div class="tech-dot"></div>OpenAI Embeddings</div>
+      <div class="tech-badge"><div class="tech-dot"></div>FastAPI</div>
+      <div class="tech-badge"><div class="tech-dot"></div>Docker / Kubernetes</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="svc-cta">
+  <div class="container">
+    <h2>Ready to deploy your<br/><strong>first AI Agent?</strong></h2>
+    <p>Talk to our team — we'll scope a pilot agent for your most time-consuming workflow within 48 hours.</p>
+    <a href="../index.html#contact" class="btn-p">Start with a Free Consultation</a>
+  </div>
+</section>
+
+<footer>
+  <a class="f-logo" href="../index.html">
+    <svg viewBox="0 0 100 100" fill="none"><defs><linearGradient id="lg2" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1a3fa8"/></linearGradient></defs><rect x="8" y="8" width="52" height="52" rx="11" fill="url(#lg2)"/><rect x="40" y="40" width="52" height="52" rx="11" fill="url(#lg2)" opacity=".8"/><rect x="17" y="17" width="34" height="34" rx="7" fill="#060b14"/><rect x="49" y="49" width="34" height="34" rx="7" fill="#060b14"/></svg>
+    dbt software
+  </a>
+  <div class="f-copy">© 2024 dbt software. All rights reserved.</div>
+</footer>
+
+<script>
+// Stars
+(function(){
+  const c=document.getElementById('stars'),ctx=c.getContext('2d');
+  let W,H,stars=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight}
+  function init(){stars=Array.from({length:160},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.2,a:Math.random(),da:(Math.random()-.5)*.003,vx:(Math.random()-.5)*.05,vy:(Math.random()-.5)*.05}))}
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const g=ctx.createRadialGradient(W*.6,H*.3,0,W*.6,H*.3,W*.4);
+    g.addColorStop(0,'rgba(26,111,255,.04)');g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.x+=s.vx;s.y+=s.vy;s.a+=s.da;
+      if(s.a>1||s.a<0)s.da*=-1;
+      if(s.x<0)s.x=W;if(s.x>W)s.x=0;if(s.y<0)s.y=H;if(s.y>H)s.y=0;
+      ctx.fillStyle=`rgba(200,220,255,${s.a})`;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',()=>{resize();init()});
+  resize();init();draw();
+})();
+// Reveal
+const obs=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('visible')}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+// Nav scroll
+window.addEventListener('scroll',()=>{document.querySelector('nav').style.background=scrollY>40?'rgba(6,11,20,.97)':'rgba(6,11,20,.85)'});
+</script>
+</body>
+</html>
